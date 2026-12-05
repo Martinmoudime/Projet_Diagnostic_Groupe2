@@ -1,4 +1,4 @@
-```
+```markdown
 # Groupe 2 — Base de Connaissances : Maladies Fébriles
 
 Module du système expert médical dédié aux maladies fébriles.
