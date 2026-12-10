@@ -203,3 +203,237 @@ examen_exclusion(dengue, serologie_igm_tardive,
 % avec un professionnel de santé.
 % Méningite : un LCR normal est possible si la ponction est très précoce ;
 % elle ne doit donc pas être écartée automatiquement.
+% =========================================================
+% GROUPE 2 - BASE DE CONNAISSANCES : MALADIES FEBRILES
+% 20 regles SI... ALORS issues du dossier de recherche
+% Fichier : connaissances/maladies_febriles.pl
+%
+% Format impose par le README :
+% regle(IdRegle, Hypothese, Antecedents, Score, Source).
+%
+% IMPORTANT :
+% Le dossier source ne donne pas de scores numeriques valides.
+% 0.0 est un emplacement provisoire a faire valider.
+% Les commentaires ALORS conservent l'orientation de chaque regle.
+% =========================================================
+ 
+ % 1. COVID-19
+ 
+% COV-01
+% SI fievre OU frissons ET toux OU mal de gorge
+% ET exposition recente a un cas respiratoire
+% ALORS envisager la COVID-19 et proposer un test virologique selon le contexte.
+regle(gr2_cov_01, covid_19,
+      [fievre_ou_frissons,
+       toux_ou_mal_gorge,
+       exposition_recente_cas_respiratoire],
+      0.0,
+      'OMS [S1] - Symptomes frequents et confirmation par test virologique').
+ 
+% COV-02
+% SI suspicion de COVID-19 ET besoin de confirmation diagnostique
+% ALORS privilegier une NAAT/RT-PCR sur prelevement respiratoire si disponible.
+regle(gr2_cov_02, covid_19,
+      [suspicion_covid_19,
+       besoin_confirmation_diagnostique],
+      0.0,
+      'OMS [S2] - NAAT, dont RT-PCR, recommandee pour les cas suspects').
+ 
+% COV-03
+% SI test antigenique negatif MAIS symptomes persistants ou forte suspicion clinique
+% ALORS ne pas exclure automatiquement la COVID-19 ; envisager une NAAT
+% ou un nouveau test selon les recommandations locales.
+regle(gr2_cov_03, covid_19,
+      [test_antigenique_negatif,
+       symptomes_persistants_ou_forte_suspicion_clinique],
+      0.0,
+      'OMS [S2] - Tests antigeniques et NAAT ; interpretation selon le contexte').
+ 
+% COV-04
+% SI suspicion de COVID-19 ET dyspnee au repos OU confusion
+% OU somnolence inhabituelle
+% ALORS declencher une alerte de gravite et recommander une evaluation urgente.
+regle(gr2_cov_04, covid_19,
+      [suspicion_covid_19,
+       dyspnee_au_repos_ou_confusion_ou_somnolence_inhabituelle],
+      0.0,
+      'OMS [S1] - Dyspnee et alteration de conscience : signes d attention urgente').
+ 
+ 
+
+% 2. ROUGEOLE
+ 
+% ROU-01
+% SI fievre elevee ET toux ET ecoulement nasal ET conjonctivite
+% ET eruption debutant au visage
+% ALORS suspecter la rougeole et declencher les precautions de transmission
+% avec evaluation medicale.
+regle(gr2_rou_01, rougeole,
+      [fievre_elevee,
+       toux,
+       ecoulement_nasal,
+       conjonctivite,
+       eruption_debutant_au_visage],
+      0.0,
+      'OMS [S3] - Tableau clinique et propagation descendante de l eruption').
+ 
+% ROU-02
+% SI suspicion clinique de rougeole
+% ALORS demander une RT-PCR respiratoire et une serologie IgM
+% selon le protocole de sante publique.
+regle(gr2_rou_02, rougeole,
+      [suspicion_clinique_rougeole],
+      0.0,
+      'CDC [S4, S5] - Confirmation par IgM serique et RT-PCR respiratoire').
+ 
+% ROU-03
+% SI suspicion de rougeole ET prelevement IgM dans les 72 premieres heures
+% apres le debut de l eruption avec resultat negatif
+% ALORS signaler que le resultat peut etre trop precoce et discuter
+% un prelevement repete avec le laboratoire/sante publique.
+regle(gr2_rou_03, rougeole,
+      [suspicion_rougeole,
+       igm_negative_dans_les_72_premieres_heures_apres_eruption],
+      0.0,
+      'CDC [S5] - IgM parfois faussement negative durant les premieres 72 heures').
+ 
+% ROU-04
+% SI suspicion de rougeole ET dyspnee OU signes neurologiques
+% OU deshydratation importante
+% ALORS signaler une complication possible et recommander une prise en charge urgente.
+regle(gr2_rou_04, rougeole,
+      [suspicion_rougeole,
+       dyspnee_ou_signes_neurologiques_ou_deshydratation_importante],
+      0.0,
+      'OMS [S3] - Pneumonie, encephalite et diarrhee severe parmi les complications').
+ 
+ 
+% 3. PNEUMONIE COMMUNAUTAIRE
+ 
+% PNE-01
+% SI fievre ET toux ET dyspnee OU douleur thoracique pleurale
+% ALORS envisager une pneumonie et recommander une evaluation clinique
+% avec imagerie thoracique si indiquee.
+regle(gr2_pne_01, pneumonie_communautaire,
+      [fievre,
+       toux,
+       dyspnee_ou_douleur_thoracique_pleurale],
+      0.0,
+      'NICE [S6] - Signes cliniques et evaluation de la pneumonie communautaire').
+ 
+% PNE-02
+% SI suspicion de pneumonie communautaire ET besoin de confirmer
+% une atteinte pulmonaire
+% ALORS proposer une radiographie thoracique selon le contexte clinique.
+regle(gr2_pne_02, pneumonie_communautaire,
+      [suspicion_pneumonie_communautaire,
+       besoin_confirmation_atteinte_pulmonaire],
+      0.0,
+      'IDSA/ATS [S7] - Imagerie necessaire pour confirmer le diagnostic dans leur cadre').
+ 
+% PNE-03
+% SI suspicion de pneumonie ET saturation en oxygene basse OU detresse respiratoire
+% ALORS signaler une gravite respiratoire et recommander une evaluation urgente.
+regle(gr2_pne_03, pneumonie_communautaire,
+      [suspicion_pneumonie,
+       saturation_oxygene_basse_ou_detresse_respiratoire],
+      0.0,
+      'IDSA/ATS [S7] - Oxymetrie recommandee pour reperer l hypoxemie').
+ 
+% PNE-04
+% SI pneumonie communautaire de severite moderee/elevee OU suspicion de sepsis
+% ALORS envisager hemocultures et/ou culture d expectorations
+% selon les indications cliniques.
+regle(gr2_pne_04, pneumonie_communautaire,
+      [severite_moderee_ou_elevee_ou_suspicion_sepsis],
+      0.0,
+      'NICE [S6] - Examens microbiologiques cibles selon severite et indications').
+ 
+ 
+% 4. MONONUCLEOSE INFECTIEUSE
+ 
+% MON-01
+% SI fievre ET pharyngite importante ET adenopathies cervicales
+% ET fatigue marquee
+% ALORS envisager une mononucleose infectieuse parmi les hypotheses.
+regle(gr2_mon_01, mononucleose_infectieuse,
+      [fievre,
+       pharyngite_importante,
+       adenopathies_cervicales,
+       fatigue_marquee],
+      0.0,
+      'CDC [S8] - Tableau clinique frequent de la mononucleose').
+ 
+% MON-02
+% SI presentation atypique OU necessite de distinguer infection EBV recente et ancienne
+% ALORS envisager une serologie specifique VCA IgM/VCA IgG/EBNA.
+regle(gr2_mon_02, mononucleose_infectieuse,
+      [presentation_atypique_ou_differenciation_ebv_recent_ancien],
+      0.0,
+      'CDC [S9] - Les anticorps EBV distinguent infection recente et passee').
+ 
+% MON-03
+% SI suspicion de mononucleose ET NFS realisee
+% ALORS rechercher une lymphocytose et des lymphocytes atypiques comme elements
+% d appui, sans les considerer comme preuve isolee.
+regle(gr2_mon_03, mononucleose_infectieuse,
+      [suspicion_mononucleose,
+       nfs_realisee],
+      0.0,
+      'CDC [S8] - Anomalies hematologiques possibles').
+ 
+% MON-04
+% SI mononucleose suspectee ou confirmee ET douleur abdominale intense
+% ou traumatisme abdominal
+% ALORS signaler une possible complication splenique et recommander
+% une evaluation urgente.
+regle(gr2_mon_04, mononucleose_infectieuse,
+      [mononucleose_suspectee_ou_confirmee,
+       douleur_abdominale_intense_ou_traumatisme_abdominal],
+      0.0,
+      'CDC [S8] - Splenomegalie et risque de rupture de la rate').
+ 
+ 
+% 5. PYELONEPHRITE AIGUE
+ 
+% PYE-01
+% SI fievre ET douleur lombaire/flanc ET frissons OU nausees/vomissements
+% ALORS envisager une pyelonephrite et realiser une evaluation urinaire.
+regle(gr2_pye_01, pyelonephrite_aigue,
+      [fievre,
+       douleur_lombaire_ou_flanc,
+       frissons_ou_nausees_ou_vomissements],
+      0.0,
+      'EAU [S10] - Tableau clinique evocateur avec fievre, frissons et douleur du flanc').
+ 
+% PYE-02
+% SI suspicion de pyelonephrite
+% ALORS demander une analyse d urines et une culture d urine avec antibiogramme.
+regle(gr2_pye_02, pyelonephrite_aigue,
+      [suspicion_pyelonephrite],
+      0.0,
+      'EAU [S10] et NICE [S11] - Analyse et culture urinaire recommandees').
+ 
+% PYE-03
+% SI suspicion de pyelonephrite ET antecedent de calculs OU suspicion
+% d obstruction OU fonction renale alteree
+% ALORS envisager une imagerie des voies urinaires pour rechercher
+% un obstacle ou une complication.
+regle(gr2_pye_03, pyelonephrite_aigue,
+      [suspicion_pyelonephrite,
+       antecedent_calculs_ou_suspicion_obstruction_ou_fonction_renale_alteree],
+      0.0,
+      'EAU [S10] - Echographie selon facteurs de risque et imagerie selon evolution').
+ 
+% PYE-04
+% SI pyelonephrite suspectee ET signes de sepsis OU grossesse
+% OU deshydratation importante
+% ALORS signaler un risque accru et recommander une evaluation medicale rapide/specialisee.
+regle(gr2_pye_04, pyelonephrite_aigue,
+      [pyelonephrite_suspectee,
+       signes_sepsis_ou_grossesse_ou_deshydratation_importante],
+      0.0,
+      'NICE [S11, S12] - Orientation si maladie grave, grossesse ou incapacite a s hydrater').
+ 
+% FIN DES 20 REGLES SI... ALORS DU GROUPE 2
+
